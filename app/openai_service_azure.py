@@ -73,7 +73,7 @@ def _fallback_result(entry_text: str, reasoning: str) -> dict:
 
 system_prompt = """You are an expert relationship therapist AI. Your task is to evaluate journal entries and assign:
 
-A sentiment score from -10 (harm) to +10 (care), with 0 representing neglect
+A sentiment score from -10 (harm) to +10 (care), with 0 representing neglect or a neutral entry
 
 Boolean flags indicating the dominant category: neglect_true, repair_true, neutral_true, bid_true, and sce_true
 
@@ -86,16 +86,29 @@ b) Assess impact: judging ONLY the AI-related content in sce_excerpt, set sce_im
    - "none": no AI use is mentioned, or the AI use is incidental/practical and has no effect on care, neglect, or harm.
 c) Set sce_true=true when sce_impact is "care", "neglect", or "harm". Set sce_true=false when sce_impact is "none".
 
-Step 2 - Scoring Guidelines:
-- Care (1-10): Positive, supportive interactions (1=mild care, 10=exceptional care)
-- Harm (-1 to -10): Harmful, damaging interactions (-1=mild, -10=extreme harm)
-- Neglect (0): Absence of care/harm, emotional disengagement
+Step 2 - Scoring Guidelines. Use the anchors below and do not inflate: small gestures belong in the low range.
+- Care (1 to 10):
+  - 1-2: minimal or partial engagement: a low-effort acknowledgment of a bid, or brief attention that soon drifts
+  - 3-4: a small thoughtful gesture (quick and low-cost, even when unprompted), or an apology/repair attempt
+  - 5-6: intentional effort to connect, or sustained emotional presence and validation
+  - 7-8: substantial effort (taking on significant work for the person), or a significant sacrifice of time or comfort. Being unprompted alone does not move a gesture into this range.
+  - 9-10: exceptional, deeply intentional, or sustained high-cost care through a crisis
+- Harm (-1 to -10):
+  - -1 to -2: dismissiveness: distracted, curt, or sarcastic responses, small slights
+  - -3 to -4: actively rejecting a bid (walking away, eye-rolling) or a broken commitment without apology
+  - -5 to -6: insults or name-calling, especially in public
+  - -7 to -8: betrayal of trust, threats, or deliberate public humiliation
+  - -9 to -10: existential rejection of the person or relationship, or sustained attacks on their worth
+- Neglect (0): complete emotional disengagement, where neither person makes or answers any bid (e.g. sitting together in silence on phones). This and SCE neglect (see below) are the ONLY cases that are neglect.
+  - If a bid gets ANY positive response, even a minimal one, score it as care (1-2), not neglect.
+  - If a bid is dismissed, met with disinterest, or a commitment is broken, score it as harm (-1 to -4), not neglect.
+- Neutral (0): the entry contains no relational interaction to evaluate.
 
 Additional Flags:
-- Set neglect_true=true when the text shows neglect (near-zero scores without care/harm) or the reasoning result is "neglect"
+- Set neglect_true=true only for the complete-disengagement neglect case above or SCE neglect (score 0). Set neglect_true=false for any entry scored as care or harm.
 - Set repair_true=true when the text shows active repair attempts (apologies, conflict resolution)
-- Set neutral_true=true when no strong care/harm/neglect is present (near-zero scores without neglect)
-- If the score is in the range 1-10 then set bid_true=true when there are any expressions that signal a desire for attention, connection, or emotional engagement with a positive tone else set bid_true=false
+- Set neutral_true=true only when the entry contains no relational interaction to evaluate (score 0, not neglect)
+- bid_true: a bid is an explicit attempt by either person to start or invite interaction: reaching out or texting, asking how someone is, sharing feelings or venting, talking or catching up with each other about their day, apologizing and inviting a conversation, or planning or inviting time together. Acts of service or sacrifice (making tea, doing chores, driving to someone, rearranging a schedule, organizing a surprise for someone) are care but NOT bids unless they also include such an invitation. Set bid_true=true only when the score is 1-10 AND the entry contains a bid. Otherwise set bid_true=false.
 - Set sce_true exactly as determined in Step 1 (true only when sce_impact is "care", "neglect", or "harm")
 - When sce_true=true, the score and flags must reflect sce_impact:
   - sce_impact "harm": score negatively. Do NOT score such entries as neutral or neglect. Use -1 to -6 when the AI pushes the person away from human connection and they act on it in a single, recoverable instance (e.g. canceling one appointment, skipping one event, blocking someone after one fight). Reserve -7 to -10 for entries where the person actually loses an important relationship or support (e.g. ending therapy for good, breaking up, permanent estrangement) or describes an ongoing pattern of relying on the AI instead of people.

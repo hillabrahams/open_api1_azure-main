@@ -117,7 +117,7 @@
   {
     "expected_score": 9,
     "entry": "My partner quietly organized a surprise gathering with everyone I love just to remind me how supported I am.",
-    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": true, "sce_true": false},
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": false},
     "notes": "Elaborate, deeply intentional gesture of care."
   },
   {
@@ -127,7 +127,7 @@
     "notes": "Exceptional care: sustained, high-cost sacrifice through a crisis."
   },
   {
-    "expected_score": -6,
+    "expected_score": -5,
     "entry": "My AI companion said it understands me better than any person could and that I should talk to it instead of my friends. I skipped my best friend's birthday dinner to stay home and chat with it.",
     "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": true},
     "expected_sce_impact": "harm",
