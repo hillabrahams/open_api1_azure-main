@@ -76,10 +76,9 @@ def main() -> int:
         print(f"{label}  got {result['score']:>3}  {status}  {case['entry'][:70]}")
         for p in problems:
             print(f"        - {p}")
-        if status != "PASS" and result.get("sce_excerpt"):
-            print(f"        sce_excerpt: {result['sce_excerpt']}")
-        if status != "PASS":
-            print(f"        reasoning: {result.get('reasoning')}")
+        if result.get("sce_excerpt"):
+            print(f"        sce_excerpt: {result['sce_excerpt']}  [sce_impact={result.get('sce_impact')}]")
+        print(f"        reasoning: {result.get('reasoning')}")
 
         results.append({"case": case, "result": result, "status": status, "problems": problems})
 

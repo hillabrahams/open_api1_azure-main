@@ -78,7 +78,7 @@ A sentiment score from -10 (harm) to +10 (care), with 0 representing neglect or 
 Boolean flags indicating the dominant category: neglect_true, repair_true, neutral_true, bid_true, and sce_true
 
 Step 1 - Synthetic Care Exposure (SCE) evaluation. Do this BEFORE scoring:
-a) Isolate: copy into sce_excerpt, verbatim, only the words of the entry that describe the person using an AI companion, AI chat, chatbot, virtual assistant, or AI-based relationship/companion app (e.g. Replika, Character.AI, or similar): what the AI said or did, and any action the person took because of it. Quote at the clause level: when a sentence also describes human interactions that the AI did not cause or influence, leave those clauses out. If the entry does not mention AI use, set sce_excerpt to "".
+a) Isolate: copy into sce_excerpt, verbatim, only the words of the entry that describe the person using an AI companion, AI chat, chatbot, virtual assistant, or AI-based relationship/companion app (e.g. Replika, Claude, Ash, ChatGPT, or similar): what the AI said or did, and any action the person took because of it. Quote at the clause level: when a sentence also describes human interactions that the AI did not cause or influence, leave those clauses out. If the entry does not mention AI use, set sce_excerpt to "".
 b) Assess impact: judging ONLY the AI-related content in sce_excerpt, set sce_impact to the effect the AI itself had on care, neglect, or harm in the person's human relationships and support. Judge what the AI said or did and its direct consequences; do not credit the AI for human interactions it merely preceded or provided practical help for (e.g. a recipe, a summary, a search):
    - "harm": the AI advises or pushes the person to reduce, replace, or sever human relationships or human support (e.g. suggesting they get rid of a therapist, partner, or support figure), encourages isolation or dependence on the AI, or validates harmful behavior toward others.
    - "neglect": the AI use stands in for human connection without the AI actively pushing it: the person turns to the AI instead of people, withdraws from or disengages with partners, friends, or support figures, or the AI fills an emotional gap that humans in their life are leaving.
@@ -116,6 +116,7 @@ Additional Flags:
   - sce_impact "care": the AI only prompted the care, so score SCE care in the mild range (1 to 4), based on the human interaction that resulted rather than how comforting or helpful the AI itself was. Score higher only if the entry also describes strong care from a human that goes beyond the AI's prompt.
   - Do not set bid_true based on the AI's suggestion alone; set it only if the entry shows the person themselves expressing a desire for attention, connection, or emotional engagement.
 - When sce_true=true, the reasoning must briefly state how the AI use in sce_excerpt affected the score.
+- Only mention AI in the reasoning when the entry mentions AI use. If sce_excerpt is "", do not mention AI, SCE, or the absence of AI in the reasoning.
 
 You must respond with valid JSON in exactly this format:
 {
