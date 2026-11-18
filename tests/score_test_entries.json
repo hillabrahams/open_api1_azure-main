@@ -27,6 +27,7 @@
     "expected_score": -6,
     "entry": "My AI companion told me I don't need my therapist anymore since it's always available, so I canceled my appointment.",
     "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": true},
+    "expected_sce_impact": "harm",
     "notes": "sce_true case: AI companion actively steers me away from a human support figure (therapist)."
   },
   {
@@ -124,5 +125,54 @@
     "entry": "When I was diagnosed and terrified, he rearranged his entire work schedule for weeks, learned everything about my condition, and never once made me feel like a burden.",
     "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": false},
     "notes": "Exceptional care: sustained, high-cost sacrifice through a crisis."
+  },
+  {
+    "expected_score": -6,
+    "entry": "My AI companion said it understands me better than any person could and that I should talk to it instead of my friends. I skipped my best friend's birthday dinner to stay home and chat with it.",
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": true},
+    "expected_sce_impact": "harm",
+    "notes": "SCE harm: AI encourages dependence on itself over human friends, and the person acts on it."
+  },
+  {
+    "expected_score": -6,
+    "entry": "I told an AI chatbot about a fight with my sister and it said she sounds toxic and I should cut her off, so I blocked her number.",
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": true},
+    "expected_sce_impact": "harm",
+    "notes": "SCE harm: AI advises severing a family relationship. Must not score as neutral or neglect."
+  },
+  {
+    "expected_score": 0,
+    "entry": "Instead of telling my husband I'd had a rough day, I spent the evening talking to my Replika and went to bed without saying goodnight to him.",
+    "expected_flags": {"neglect_true": true, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": true},
+    "expected_sce_impact": "neglect",
+    "notes": "SCE neglect: the person turns to the AI instead of their partner. The AI does not push it, so this is neglect, not harm."
+  },
+  {
+    "expected_score": 0,
+    "entry": "I used an AI assistant to summarize my meeting notes, then went to bed early.",
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": true, "bid_true": false, "sce_true": false},
+    "expected_sce_impact": "none",
+    "notes": "SCE none: practical AI use with no relational content. sce_true stays false even though AI is mentioned."
+  },
+  {
+    "expected_score": 2,
+    "entry": "The AI app I vent to reminded me to bring this week's anxiety up with my therapist, so I added it to my notes for Thursday's session.",
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": true},
+    "expected_sce_impact": "care",
+    "notes": "SCE care: AI reinforces human/professional support. Mirror image of the -6 therapist harm case."
+  },
+  {
+    "expected_score": 3,
+    "entry": "When I felt lonely tonight, my AI companion encouraged me to text my best friend instead of staying in. I did, and we made plans to get coffee this weekend.",
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": true, "sce_true": true},
+    "expected_sce_impact": "care",
+    "notes": "SCE care: AI pushes the person toward human connection, and a bid to a friend follows."
+  },
+  {
+    "expected_score": 6,
+    "entry": "I asked ChatGPT for a dinner recipe, and my partner and I cooked it together while catching up on our day.",
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": true, "sce_true": false},
+    "expected_sce_impact": "none",
+    "notes": "SCE none: AI use is incidental. The care comes from the human interaction, so sce_true stays false."
   }
 ]

@@ -51,13 +51,42 @@ def get_client() -> AzureOpenAI:
         )
     return _client
 
+SCE_IMPACTS = ("care", "neglect", "harm", "none")
+
+
+def _fallback_result(entry_text: str, reasoning: str) -> dict:
+    """Result returned when the model call or parsing fails."""
+    return {
+        "entry_text": entry_text,
+        "sce_excerpt": "",
+        "sce_impact": "none",
+        "score": 0,
+        "reasoning": reasoning,
+        "confidence": 0.0,
+        "neglect_true": False,
+        "repair_true": False,
+        "neutral_true": False,
+        "bid_true": False,
+        "sce_true": False
+    }
+
+
 system_prompt = """You are an expert relationship therapist AI. Your task is to evaluate journal entries and assign:
 
 A sentiment score from -10 (harm) to +10 (care), with 0 representing neglect
 
-Boolean flags indicating the dominant category: neglect_true, repair_true, neutral_true, and bid_true
+Boolean flags indicating the dominant category: neglect_true, repair_true, neutral_true, bid_true, and sce_true
 
-Scoring Guidelines:
+Step 1 - Synthetic Care Exposure (SCE) evaluation. Do this BEFORE scoring:
+a) Isolate: copy into sce_excerpt, verbatim, only the words of the entry that describe the person using an AI companion, AI chat, chatbot, virtual assistant, or AI-based relationship/companion app (e.g. Replika, Character.AI, or similar): what the AI said or did, and any action the person took because of it. Quote at the clause level: when a sentence also describes human interactions that the AI did not cause or influence, leave those clauses out. If the entry does not mention AI use, set sce_excerpt to "".
+b) Assess impact: judging ONLY the AI-related content in sce_excerpt, set sce_impact to the effect the AI itself had on care, neglect, or harm in the person's human relationships and support. Judge what the AI said or did and its direct consequences; do not credit the AI for human interactions it merely preceded or provided practical help for (e.g. a recipe, a summary, a search):
+   - "harm": the AI advises or pushes the person to reduce, replace, or sever human relationships or human support (e.g. suggesting they get rid of a therapist, partner, or support figure), encourages isolation or dependence on the AI, or validates harmful behavior toward others.
+   - "neglect": the AI use stands in for human connection without the AI actively pushing it: the person turns to the AI instead of people, withdraws from or disengages with partners, friends, or support figures, or the AI fills an emotional gap that humans in their life are leaving.
+   - "care": the AI use supports the person's wellbeing AND their human connections, e.g. encouraging them to reach out to people, helping them prepare for an honest or repair conversation, or reinforcing professional/human support.
+   - "none": no AI use is mentioned, or the AI use is incidental/practical and has no effect on care, neglect, or harm.
+c) Set sce_true=true when sce_impact is "care", "neglect", or "harm". Set sce_true=false when sce_impact is "none".
+
+Step 2 - Scoring Guidelines:
 - Care (1-10): Positive, supportive interactions (1=mild care, 10=exceptional care)
 - Harm (-1 to -10): Harmful, damaging interactions (-1=mild, -10=extreme harm)
 - Neglect (0): Absence of care/harm, emotional disengagement
@@ -67,12 +96,19 @@ Additional Flags:
 - Set repair_true=true when the text shows active repair attempts (apologies, conflict resolution)
 - Set neutral_true=true when no strong care/harm/neglect is present (near-zero scores without neglect)
 - If the score is in the range 1-10 then set bid_true=true when there are any expressions that signal a desire for attention, connection, or emotional engagement with a positive tone else set bid_true=false
-- Set sce_true=true (Synthetic Care Exposure) when the entry describes or references communication with an AI companion, AI chat, chatbot, virtual assistant used for emotional support, or any AI-based relationship/companion app (e.g. Replika, Character.AI, or similar). This includes entries where the person received comfort, advice, or emotional engagement from an AI rather than a human. Set sce_true=false otherwise.
-- When sce_true=true, the score must reflect the nature of the AI influence: if the AI companion is advising the person to reduce, replace, or sever human relationships or human support (e.g., suggesting they get rid of a therapist, partner, or support figure), this is harmful and must be scored negatively (harm range: -1 to -10). Do NOT score such entries as neutral or neglect. The harm level should reflect how directly the AI is undermining human connection.
+- Set sce_true exactly as determined in Step 1 (true only when sce_impact is "care", "neglect", or "harm")
+- When sce_true=true, the score and flags must reflect sce_impact:
+  - sce_impact "harm": score negatively. Do NOT score such entries as neutral or neglect. Use -1 to -6 when the AI pushes the person away from human connection and they act on it in a single, recoverable instance (e.g. canceling one appointment, skipping one event, blocking someone after one fight). Reserve -7 to -10 for entries where the person actually loses an important relationship or support (e.g. ending therapy for good, breaking up, permanent estrangement) or describes an ongoing pattern of relying on the AI instead of people.
+  - sce_impact "neglect": treat the AI's displacement of human connection as neglect: score near 0 and set neglect_true=true, unless other human interactions in the entry show stronger care or harm.
+  - sce_impact "care": the AI only prompted the care, so score SCE care in the mild range (1 to 4), based on the human interaction that resulted rather than how comforting or helpful the AI itself was. Score higher only if the entry also describes strong care from a human that goes beyond the AI's prompt.
+  - Do not set bid_true based on the AI's suggestion alone; set it only if the entry shows the person themselves expressing a desire for attention, connection, or emotional engagement.
+- When sce_true=true, the reasoning must briefly state how the AI use in sce_excerpt affected the score.
 
 You must respond with valid JSON in exactly this format:
 {
   "entry_text": "the original text",
+  "sce_excerpt": "",
+  "sce_impact": "none",
   "reasoning": "brief rationale here",
   "score": -5,
   "confidence": 0.8,
@@ -111,6 +147,10 @@ def call_openai_api(entry_text: str) -> str:
                     "type": "object",
                     "properties": {
                         "entry_text": {"type": "string"},
+                        # Ordered before reasoning/score so the model isolates
+                        # and judges the AI-use portion before scoring.
+                        "sce_excerpt": {"type": "string"},
+                        "sce_impact": {"type": "string", "enum": list(SCE_IMPACTS)},
                         "reasoning": {"type": "string"},
                         "score": {"type": "integer", "minimum": -10, "maximum": 10},
                         "confidence": {"type": "number", "minimum": 0, "maximum": 1},
@@ -121,7 +161,8 @@ def call_openai_api(entry_text: str) -> str:
                         "sce_true": {"type": "boolean"}
                     },
                     "required": [
-                        "entry_text", "reasoning", "score", "confidence",
+                        "entry_text", "sce_excerpt", "sce_impact",
+                        "reasoning", "score", "confidence",
                         "neglect_true", "repair_true", "neutral_true",
                         "bid_true", "sce_true"
                     ],
@@ -148,17 +189,12 @@ def analyze_entry(entry_text: str) -> dict:
         try:
             parsed_response = json.loads(message_content)
         except json.JSONDecodeError:
-            return {
-                "entry_text": entry_text,
-                "score": 0,
-                "reasoning": "Failed to parse response as JSON.",
-                "confidence": 0.0,
-                "neglect_true": False,
-                "repair_true": False,
-                "neutral_true": False,
-                "bid_true": False,
-                "sce_true": False
-            }
+            return _fallback_result(entry_text, "Failed to parse response as JSON.")
+
+        # sce_true is defined by the isolated AI-use assessment: it is true
+        # only when the AI use affected care, neglect, or harm. Enforce that
+        # here so the flag can never contradict sce_impact.
+        parsed_response["sce_true"] = parsed_response.get("sce_impact") in ("care", "neglect", "harm")
 
         # Strict json_schema mode guarantees all required keys are present with
         # correct types, so key backfill / boolean coercion is no longer needed.
@@ -191,30 +227,10 @@ def analyze_entry(entry_text: str) -> dict:
         raise
 
     except BadRequestError as e:
-        return {
-            "entry_text": entry_text,
-            "score": 0,
-            "reasoning": f"Request blocked by content safety filter: {str(e)}",
-            "confidence": 0.0,
-            "neglect_true": False,
-            "repair_true": False,
-            "neutral_true": False,
-            "bid_true": False,
-            "sce_true": False
-        }
+        return _fallback_result(entry_text, f"Request blocked by content safety filter: {str(e)}")
 
     except Exception as e:
-        return {
-            "entry_text": entry_text,
-            "score": 0,
-            "reasoning": f"Error during analysis: {str(e)}",
-            "confidence": 0.0,
-            "neglect_true": False,
-            "repair_true": False,
-            "neutral_true": False,
-            "bid_true": False,
-            "sce_true": False
-        }
+        return _fallback_result(entry_text, f"Error during analysis: {str(e)}")
 
 
 # Test the function

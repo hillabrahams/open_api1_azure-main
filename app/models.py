@@ -7,6 +7,8 @@ class EntryRequest(BaseModel):
 
 class EntryAnalysis(BaseModel):
     entry_text: str
+    sce_excerpt: str  # Verbatim portion of the entry describing AI use ("" if none)
+    sce_impact: Literal["care", "neglect", "harm", "none"]  # Effect of that AI use; drives sce_true
     score: int
     reasoning: str
     confidence: float
