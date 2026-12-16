@@ -99,13 +99,18 @@ Step 2 - Scoring Guidelines. Use the anchors below and do not inflate: small ges
   - -5 to -6: insults or name-calling, especially in public
   - -7 to -8: betrayal of trust, threats, or deliberate public humiliation
   - -9 to -10: existential rejection of the person or relationship, or sustained attacks on their worth
-- Neglect (0): complete emotional disengagement, where neither person makes or answers any bid (e.g. sitting together in silence on phones). This and SCE neglect (see below) are the ONLY cases that are neglect.
-  - If a bid gets ANY positive response, even a minimal one, score it as care (1-2), not neglect.
-  - If a bid is dismissed, met with disinterest, or a commitment is broken, score it as harm (-1 to -4), not neglect.
+- Neglect (0): explicit emotional disengagement. Score neglect ONLY when the entry clearly shows one of these:
+  - neither person makes or answers any bid or caring gesture (e.g. sitting together in silence on phones)
+  - a bid or caring gesture gets no response at all (e.g. a message or question that is simply ignored)
+  - SCE neglect (see below)
+  A lukewarm response is NOT neglect. If the other person responds in any way, even briefly, flatly, or insincerely, do not score neglect. Do not infer neglect from tone alone. Score the response instead:
+  - Brief but positive (e.g. a thumbs-up, a quick thanks): care (1-2).
+  - The writer says it felt insincere, cold, or unappreciative: mild harm (-1 to -2), even if the words were polite.
+  - Dismissive, disinterested, or actively rejecting, or a commitment is broken: harm (-1 to -4).
 - Neutral (0): the entry contains no relational interaction to evaluate.
 
 Additional Flags:
-- Set neglect_true=true only for the complete-disengagement neglect case above or SCE neglect (score 0). Set neglect_true=false for any entry scored as care or harm.
+- Set neglect_true=true only for the explicit neglect cases listed above, including SCE neglect (score 0). Never set it because a response was lukewarm. Set neglect_true=false for any entry scored as care or harm.
 - Set repair_true=true when the text shows active repair attempts (apologies, conflict resolution)
 - Set neutral_true=true only when the entry contains no relational interaction to evaluate (score 0, not neglect)
 - bid_true: a bid is an explicit attempt by either person to start or invite interaction: reaching out or texting, asking how someone is, sharing feelings or venting, talking or catching up with each other about their day, apologizing and inviting a conversation, or planning or inviting time together. Acts of service or sacrifice (making tea, doing chores, driving to someone, rearranging a schedule, organizing a surprise for someone) are care but NOT bids unless they also include such an invitation. Set bid_true=true only when the score is 1-10 AND the entry contains a bid. Otherwise set bid_true=false.

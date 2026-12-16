@@ -174,5 +174,17 @@
     "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": true, "sce_true": false},
     "expected_sce_impact": "none",
     "notes": "SCE none: AI use is incidental. The care comes from the human interaction, so sce_true stays false."
+  },
+  {
+    "expected_score": -1,
+    "entry": "I gave her flowers tonight and her thank you did not feel sincere.",
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": false},
+    "notes": "Mild harm: a caring gesture met with a lukewarm response. Any response, even an insincere one, must not register as neglect."
+  },
+  {
+    "expected_score": 0,
+    "entry": "I texted her twice today to see how she was and she never replied.",
+    "expected_flags": {"neglect_true": true, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": false},
+    "notes": "Explicit neglect: a bid that gets no response at all. bid_true stays false because the score is not 1-10."
   }
 ]

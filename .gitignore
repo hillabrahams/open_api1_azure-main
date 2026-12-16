@@ -3,3 +3,12 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+baseline-gpt-4.1_Run1.xlsx
+baseline-gpt-4.1_Run2_with_Actual_API.csv
+baseline-gpt-4.1.csv
+baseline-gpt-4.1.xlsx
+tests/score_test_entries.json
+tests/score_test_entries.json
+tests/score_test_entries.json
+tests/run_score_tests.py
+tests/score_test_entries.json
