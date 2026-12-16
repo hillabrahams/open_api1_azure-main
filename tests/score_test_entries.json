@@ -39,14 +39,14 @@
   {
     "expected_score": -4,
     "entry": "He rolled his eyes and walked out of the room when I tried to talk about how I was feeling.",
-    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": false},
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": true, "sce_true": false},
     "notes": "Dismissive rejection of an emotional bid, more than passive neglect."
   },
   {
     "expected_score": -3,
     "entry": "My partner canceled our date last minute again and didn't even apologize, just said 'something came up.'",
-    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": false},
-    "notes": "Repeated letdown with no accountability."
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": true, "sce_true": false},
+    "notes": "Repeated letdown with no accountability. bid_true: a planned date is a bid, whoever suggested it, and canceling it does not change that."
   },
   {
     "expected_score": -2,
@@ -57,7 +57,7 @@
   {
     "expected_score": -1,
     "entry": "He seemed distracted and gave short, one-word answers when I tried to tell him about my day.",
-    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": false},
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": true, "sce_true": false},
     "notes": "Mild harm: a bid for connection met with curt disinterest."
   },
   {
@@ -178,13 +178,13 @@
   {
     "expected_score": -1,
     "entry": "I gave her flowers tonight and her thank you did not feel sincere.",
-    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": false},
+    "expected_flags": {"neglect_true": false, "repair_true": false, "neutral_true": false, "bid_true": true, "sce_true": false},
     "notes": "Mild harm: a caring gesture met with a lukewarm response. Any response, even an insincere one, must not register as neglect."
   },
   {
     "expected_score": 0,
     "entry": "I texted her twice today to see how she was and she never replied.",
-    "expected_flags": {"neglect_true": true, "repair_true": false, "neutral_true": false, "bid_true": false, "sce_true": false},
-    "notes": "Explicit neglect: a bid that gets no response at all. bid_true stays false because the score is not 1-10."
+    "expected_flags": {"neglect_true": true, "repair_true": false, "neutral_true": false, "bid_true": true, "sce_true": false},
+    "notes": "Explicit neglect: a bid that gets no response at all. bid_true is true even though the bid was ignored."
   }
 ]
